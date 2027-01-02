@@ -6,9 +6,11 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
+from sklearn.base import clone
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
@@ -39,7 +41,6 @@ def build_base_models():
         "svm": Pipeline([
             ("scaler", StandardScaler()),
             ("classifier", SVC(
-                probability=True,
                 random_state=RANDOM_STATE,
             )),
         ]),
@@ -47,27 +48,38 @@ def build_base_models():
 
 
 def build_calibrated_models():
-    """Create raw, sigmoid-calibrated and isotonic-calibrated models."""
+    """Create raw, sigmoid and isotonic model configurations."""
 
     calibrated_models = {}
 
+    cv = StratifiedKFold(
+        n_splits=CV_FOLDS,
+        shuffle=True,
+        random_state=RANDOM_STATE,
+    )
+
     for name, base_model in build_base_models().items():
 
-        calibrated_models[f"{name}_raw"] = base_model
+        # Original model without external calibration
+        calibrated_models[f"{name}_raw"] = clone(base_model)
 
+        # Sigmoid calibration
         calibrated_models[f"{name}_sigmoid"] = (
             CalibratedClassifierCV(
-                estimator=base_model,
+                estimator=clone(base_model),
                 method="sigmoid",
-                cv=CV_FOLDS,
+                cv=cv,
+                ensemble=False,
             )
         )
 
+        # Isotonic calibration
         calibrated_models[f"{name}_isotonic"] = (
             CalibratedClassifierCV(
-                estimator=base_model,
+                estimator=clone(base_model),
                 method="isotonic",
-                cv=CV_FOLDS,
+                cv=cv,
+                ensemble=False,
             )
         )
 
@@ -81,7 +93,12 @@ def calibrate_models():
     data_path = project_dir / "data" / "train.csv"
     models_dir = project_dir / "models"
 
-    models_dir.mkdir(exist_ok=True)
+    if not data_path.exists():
+        raise FileNotFoundError(
+            f"Training dataset not found: {data_path}"
+        )
+
+    models_dir.mkdir(parents=True, exist_ok=True)
 
     train_df = pd.read_csv(data_path)
 
@@ -103,8 +120,8 @@ def calibrate_models():
         print(f"Saved: {output_path}")
 
     print("\nCalibration experiments completed!")
+    print(f"Total models trained: {len(models)}")
 
 
 if __name__ == "__main__":
     calibrate_models()
-

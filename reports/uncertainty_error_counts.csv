@@ -1,0 +1,9 @@
+model,total_predictions,correct_predictions,incorrect_predictions
+logistic_regression_isotonic,114,110,4
+logistic_regression_raw,114,112,2
+logistic_regression_sigmoid,114,112,2
+random_forest_isotonic,114,108,6
+random_forest_raw,114,108,6
+random_forest_sigmoid,114,108,6
+svm_isotonic,114,111,3
+svm_sigmoid,114,111,3
