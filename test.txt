@@ -1,0 +1,25 @@
+1. Dataset choisi : Breast Cancer Wisconsin (Diagnostic)
+Je te propose de commencer avec le dataset Breast Cancer Wisconsin (Diagnostic), disponible directement dans Scikit-learn.
+
+Pourquoi ce choix ?
+- Dataset public, accessible sans compte.
+- Données structurées et déjà intégrées à Scikit-learn.
+- Deux classes : tumeur bénigne et maligne.
+- Adapté à la classification binaire.
+- Permet d'étudier les probabilités prédites par les modèles.
+
+2. Comprendre les données
+569
+Observations
+
+30
+Variables explicatives
+
+357
+Bénignes
+
+212
+Malignes
+
+
+Chiffres documentés par Scikit-learn. sklearn+1
